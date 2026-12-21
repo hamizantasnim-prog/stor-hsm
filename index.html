@@ -46,7 +46,7 @@ main{max-width:1600px}
 .v-home>*{break-inside:avoid}.v-home>h2{break-after:avoid;margin-top:0}
 .v-stock #list{column-count:2;column-gap:28px}.v-stock .row{break-inside:avoid}
 .v-stock>input,.v-bin input{max-width:520px}
-.v-move,.v-set,.v-add{max-width:720px}
+.v-move,.v-set,.v-add,.v-trf{max-width:720px}
 .chips{flex-wrap:wrap}
 #ov{align-items:center}#sh{max-width:600px;border-radius:18px;max-height:88vh}
 #toast{bottom:28px}#fab{bottom:28px;right:32px}#ij{bottom:28px;right:104px;left:auto;width:460px}
@@ -124,11 +124,11 @@ function sheet(h){$('#sh').innerHTML=h;$('#ov').classList.add('show')}function c
 function ask(msg,fn){window._ask=fn;sheet('<h2>'+esc(msg)+'</h2><div class="grid"><button class="s" data-a="x">Batal</button><button class="d" data-a="askok">Ya, teruskan</button></div>')}
 /* ---------- views ---------- */
 function head(){return '<header><img src="'+LOGO+'" alt="Logo"><div><b>Stor Inventori</b><small>Hotel Seri Malaysia Kulim</small></div><button class="s" data-a="logout">'+esc(me.name)+' ⎋</button></header>'+(memOnly?'<div class="card" style="border-color:var(--red)">Penyimpanan pelayar tidak tersedia. Data hilang bila tutup. Gunakan Backup di Tetapan.</div>':'')}
-function nav(){const t=[['home','⌂','Utama'],['stock','☰','Stok'],['move','⇅','Transaksi'],['bin','▤','Bin Card'],['set','⚙','Tetapan']];return '<nav>'+t.map(a=>'<button data-a="tab" data-v="'+a[0]+'" class="'+(V.tab==a[0]||(V.tab==='add'&&a[0]==='stock')?'on':'')+'"><span>'+a[1]+'</span>'+a[2]+'</button>').join('')+'</nav>'}
+function nav(){const t=[['home','⌂','Utama'],['stock','☰','Stok'],['move','⇅','Transaksi'],['trf','⇄','Pindah'],['bin','▤','Bin Card'],['set','⚙','Tetapan']];return '<nav>'+t.map(a=>'<button data-a="tab" data-v="'+a[0]+'" class="'+(V.tab==a[0]||(V.tab==='add'&&a[0]==='stock')?'on':'')+'"><span>'+a[1]+'</span>'+a[2]+'</button>').join('')+'</nav>'}
 function render(){$("#fab").style.display=me?"flex":"none";if(me)setTimeout(ijWake,800);if(!me){const f=AS==='load'?'<p class="mu">Memuatkan...</p>':AS==='noprof'?'<p>Akaun anda belum didaftarkan oleh admin.</p><button class="b s" data-a="logout">Log keluar</button>':'<label>Emel</label><input id="lu" type="email" autocomplete="username"><label>Kata laluan</label><input id="lp" type="password" autocomplete="current-password"><button class="b" data-a="login">Log Masuk</button><p class="mu">Kali pertama guna? <a href="#" data-a="setupForm" style="color:var(--g)">Daftar admin pertama</a></p>';$('#app').className='out';$('#app').innerHTML='<div class="login"><img src="'+LOGO+'" alt="Logo"><h2>Stor Inventori</h2>'+f+'</div>';return}
-const v={home,stock,move,bin,set,add:addView}[V.tab]();$('#app').className='';$('#app').innerHTML=head()+'<main class="v-'+V.tab+'">'+v+'</main>'+nav()}
+const v={home,stock,move,bin,set,add:addView,trf:trfView}[V.tab]();$('#app').className='';$('#app').innerHTML=head()+'<main class="v-'+V.tab+'">'+v+'</main>'+nav()}
 function seedCard(){return me.role==="admin"&&!S.items.length&&!S.stores.length?'<div class="card"><b>Pangkalan data masih kosong</b><p class="mu">Import data awal daripada Excel Nov 2026, atau Restore backup app lama di Tetapan.</p><button class="b" data-a="seed">Import data Excel (329 item)</button></div>':""}
-function home(){const tot=S.items.reduce((a,i)=>a+val(i),0),td=today(),tt=S.tx.filter(x=>x.date===td);const ti=tt.reduce((a,x)=>a+x.inq*x.price,0),to=tt.reduce((a,x)=>a+x.outq*x.price,0);
+function home(){const tot=S.items.reduce((a,i)=>a+val(i),0),td=today(),tt=S.tx.filter(x=>x.date===td&&!String(x.ref||'').startsWith('TRF'));const ti=tt.reduce((a,x)=>a+x.inq*x.price,0),to=tt.reduce((a,x)=>a+x.outq*x.price,0);
 const att=S.items.filter(i=>st(i)!=='ok'||(usage(i.code)>0&&i.qty/usage(i.code)<7)).slice(0,6);const bs=S.stores.map(s=>({s,v:S.items.filter(i=>i.store===s.id).reduce((a,i)=>a+val(i),0),n:S.items.filter(i=>i.store===s.id).length}));const mx=Math.max(1,...bs.map(x=>x.v));
 const rec=S.tx.filter(x=>x.type!=='OPEN').slice(-6).reverse();
 return seedCard()+'<div class="card gold"><small>Jumlah nilai stok</small><b style="font-size:28px;display:block">'+RM(tot)+'</b><small>'+S.items.length+' item · '+S.stores.length+' stor</small></div><div class="grid"><div class="kpi"><small>Masuk hari ini</small><b style="color:var(--grn)">'+RM(ti)+'</b></div><div class="kpi"><small>Keluar hari ini</small><b style="color:var(--red)">'+RM(to)+'</b></div></div>'+
@@ -261,9 +261,32 @@ if(!name)throw'Nama diperlukan';if(!code)throw'Kod diperlukan';if(!uom)throw'Uni
 S.items.push({code,name,uom,store:+AD.store,qty,price,min});if(qty>0)S.tx.push({id:nxt(),date:today(),code,type:'OPEN',inq:qty,outq:0,price,ref:'BAKI AWAL',note:'Item baharu',user:me.name});save();AD.added.unshift({code,name,uom,price,qty});toast('Item ditambah: '+name);
 AD.name='';AD.code='';AD.codeEdited=false;AD.price='';AD.qty='';AD.min='';AD.uomC='';if(d.n!=='1')V.tab='stock';render();if(d.n==='1')setTimeout(()=>{const n=document.querySelector('[data-f=name]');n&&n.focus()},50)}catch(er){toast(String(er))}}};
 
+/* ---------- Pindah stok ---------- */
+const T={from:null,to:null,code:null,q:'',qty:'',note:'',date:null};
+function tIn(el){const f=el.dataset.f;T[f]=el.value;if(f==='from'){T.code=null;T.q='';if(T.to==T.from)T.to=null}}
+function trfMatches(){const q=T.q.toLowerCase();return q?S.items.filter(i=>i.store==T.from&&(i.name+' '+i.code).toLowerCase().includes(q)).slice(0,8):[]}
+function trfRows(l){return l.map(i=>'<div class="row" data-a="tpick" data-c="'+esc(i.code)+'"><div><b>'+esc(i.name)+'</b><small>'+esc(i.code)+'</small></div><div class="r">'+Q(i.qty)+' '+esc(i.uom)+'</div></div>').join('')}
+function destOf(it){return S.items.find(i=>i.store==T.to&&i.name.trim().toUpperCase()===it.name.trim().toUpperCase())}
+function trfView(){if(T.from==null)T.from=S.stores.some(s=>s.id==1)?1:(S.stores[0]||{}).id;if(T.to==null||T.to==T.from)T.to=(S.stores.find(s=>s.id!=T.from)||{}).id;if(!T.date)T.date=today();
+const it=T.code?find(T.code):null,all=S.stores.map(s=>'<option value="'+s.id+'" '+(s.id==T.from?'selected':'')+'>'+esc(s.name)+'</option>').join('');
+let h='<h2>Pindah stok antara inventori</h2>';if(S.stores.length<2)return h+'<div class="card">Perlu sekurang-kurangnya 2 inventori. Tambah di Tetapan > Inventori / Stor.</div>';
+h+='<div class="card"><label>Dari inventori</label><select data-i="t" data-f="from">'+all+'</select><label>Ke inventori</label><select data-i="t" data-f="to">'+S.stores.filter(s=>s.id!=T.from).map(s=>'<option value="'+s.id+'" '+(s.id==T.to?'selected':'')+'>'+esc(s.name)+'</option>').join('')+'</select>';
+if(!it){const l=trfMatches();h+='<label>Cari item untuk dipindah (dalam stor asal)</label><input data-i="tq" placeholder="Taip nama atau kod..." value="'+esc(T.q)+'"><div class="card" id="pktr" '+(l.length?'':'style="display:none"')+'>'+trfRows(l)+'</div></div>'}
+else{const d=destOf(it);h+='</div><div class="card"><b>'+esc(it.name)+'</b><small class="mu">'+esc(it.code)+' · Baki di stor asal: '+Q(it.qty)+' '+esc(it.uom)+' @ '+RM(it.price)+'</small><button class="s" style="margin-top:8px" data-a="tclr">Tukar item</button></div>'+
+'<div class="card"><small class="mu">'+(d?'Di '+esc(store(+T.to))+': '+esc(d.code)+', baki sedia ada '+Q(d.qty)+' '+esc(d.uom):me.role==='admin'?'Item ini belum ada di '+esc(store(+T.to))+'. Ia akan dicipta automatik dengan kod '+esc(sugCode(T.to,it.name))+'.':'Item ini belum ada di '+esc(store(+T.to))+'. Minta admin tambah dahulu.')+'</small></div>'+
+'<div class="card"><label>Kuantiti dipindah ('+esc(it.uom)+')</label><input type="number" step="any" inputmode="decimal" data-i="t" data-f="qty" value="'+esc(T.qty)+'"><label>Tarikh</label><input type="date" data-i="t" data-f="date" value="'+esc(T.date)+'"><label>Catatan</label><input data-i="t" data-f="note" value="'+esc(T.note)+'"><button class="b" data-a="trf">Pindahkan Stok</button></div>'}
+const rec=S.tx.filter(x=>x.type==='OUT'&&String(x.ref||'').startsWith('TRF-')).slice(-6).reverse();
+if(rec.length)h+='<h2>Pemindahan terkini</h2><div class="card">'+rec.map(x=>{const i=find(x.code)||{name:x.code,uom:''};return '<div class="row"><div><b>'+esc(i.name)+'</b><small>'+fd(x.date)+' · '+esc(x.ref)+' · '+esc(x.user)+'</small></div><div class="r">'+Q(x.outq)+' '+esc(i.uom)+'</div></div>'}).join('')+'</div>';return h}
+function doTrf(){const it=find(T.code),q=+T.qty;if(!it)throw'Pilih item dahulu';if(!(q>0))throw'Kuantiti tidak sah';if(T.from==T.to)throw'Stor asal dan destinasi sama';if(q>it.qty+1e-9)throw'Stok tidak cukup. Baki: '+Q(it.qty);
+let d=destOf(it);if(!d){if(me.role!=='admin')throw'Item belum ada di stor destinasi. Minta admin tambah dahulu.';d={code:sugCode(T.to,it.name),name:it.name,uom:it.uom,store:+T.to,qty:0,price:it.price,min:0};S.items.push(d)}
+const ref='TRF-'+Date.now().toString(36).slice(-5).toUpperCase(),dt=T.date||today(),n=T.note||'Pindah stok',p=it.price;
+post('OUT',it.code,q,0,dt,ref+' ke '+store(+T.to),n);try{post('IN',d.code,q,p,dt,ref+' dari '+store(+T.from),n)}catch(e){post('IN',it.code,q,p,dt,'BATAL '+ref,'Pindah gagal');throw e}
+return {it,d,q}}
+const TA={tpick(e,d){T.code=d.c;T.q='';render()},tclr(){T.code=null;render()},trf(){try{const r=doTrf();toast('Dipindah: '+Q(r.q)+' '+r.it.uom+' '+r.it.name);T.code=null;T.q='';T.qty='';T.note='';render()}catch(er){toast(String(er))}}};
+
 /* ---------- events ---------- */
 const A={
-...IJA,...ADA,
+...IJA,...ADA,...TA,
 x:closeSheet,askok(){const f=window._ask;closeSheet();f&&f()},
 login(){auth.signInWithEmailAndPassword($('#lu').value.trim(),$('#lp').value).catch(e=>toast(e.code==='auth/network-request-failed'?'Tiada internet':'Emel atau kata laluan salah'))},logout(){auth.signOut()},
 setupForm(){sheet('<h2>Daftar admin pertama</h2><p class="mu">Hanya berfungsi sekali, bila belum ada admin.</p><label>Nama</label><input id="g_n"><label>Emel</label><input id="g_e" type="email"><label>Kata laluan (min 6 aksara)</label><input id="g_p" type="password"><div class="grid"><button class="s" data-a="x">Batal</button><button data-a="setupGo">Daftar</button></div>')},
@@ -291,9 +314,9 @@ userDel(e,d){const u=S.users.find(x=>x.id==d.c);if(u.id===me.id)return toast('Ti
 backup(){saveFile('Backup_Inventori_'+stamp()+'.json',new Blob([JSON.stringify(S)],{type:'application/json'}))},restore(){$('#rf').click()},
 theme(){const r=document.documentElement,d=r.dataset.theme==='dark'||(!r.dataset.theme&&matchMedia('(prefers-color-scheme:dark)').matches);r.dataset.theme=d?'light':'dark'}};
 document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(t&&A[t.dataset.a])A[t.dataset.a](e,t.dataset)});
-document.addEventListener('input',e=>{const k=e.target.dataset.i;if(!k)return;const v=e.target.value;if(k=='ad'){adIn(e.target);return}
+document.addEventListener('input',e=>{const k=e.target.dataset.i;if(!k)return;const v=e.target.value;if(k=='ad'){adIn(e.target);return}if(k=='t'){tIn(e.target);return}if(k=='tq'){T.q=v;const l=trfMatches(),b=$('#pktr');if(b){b.style.display=l.length?'block':'none';b.innerHTML=trfRows(l)}return}
 if(k=='sq'){V.q=v;$('#list').innerHTML=rows()}else if(k=='ilq'){$('#ill').innerHTML=ilRows(v)}else if(k=='mq'||k=='bq'){const key=k[0],o=key=='m'?M:B;o.q=v;const l=v?S.items.filter(i=>(i.name+' '+i.code).toLowerCase().includes(v.toLowerCase())).slice(0,8):[];const bx=$('#pk'+key);bx.style.display=l.length?'block':'none';bx.innerHTML=pkrows(l,key)}});
-document.addEventListener('change',e=>{if(e.target.dataset.i==='ad'&&e.target.tagName==='SELECT'){adIn(e.target);render();return}if(e.target.id==='rf'&&e.target.files[0]){const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.items||!d.stores||!d.users||!d.tx)throw 0;ask('Import dari backup ini? Stor, item dan transaksi sedia ada akan diganti.',()=>{S.stores=d.stores;S.items=d.items;S.tx=d.tx;recalc();save();render()})}catch(x){toast('Fail backup tidak sah')}};r.readAsText(e.target.files[0])}});
+document.addEventListener('change',e=>{if(e.target.tagName==='SELECT'&&(e.target.dataset.i==='ad'||e.target.dataset.i==='t')){(e.target.dataset.i==='ad'?adIn:tIn)(e.target);render();return}if(e.target.id==='rf'&&e.target.files[0]){const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.items||!d.stores||!d.users||!d.tx)throw 0;ask('Import dari backup ini? Stor, item dan transaksi sedia ada akan diganti.',()=>{S.stores=d.stores;S.items=d.items;S.tx=d.tx;recalc();save();render()})}catch(x){toast('Fail backup tidak sah')}};r.readAsText(e.target.files[0])}});
 $('#ov').addEventListener('click',e=>{if(e.target.id==='ov')closeSheet()});
 render();
 if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{});
