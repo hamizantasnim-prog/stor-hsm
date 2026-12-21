@@ -31,7 +31,29 @@ nav button{flex:1;max-width:120px;background:none;color:var(--mu);padding:6px 2p
 #toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:99px;font-size:13px;z-index:30;display:none;max-width:90%}
 .login{max-width:360px;margin:12vh auto;text-align:center}.login img{width:200px;border-radius:10px;background:#fff;margin-bottom:12px}
 #fab{position:fixed;right:14px;bottom:calc(84px + env(safe-area-inset-bottom,0px));width:58px;height:58px;border-radius:50%;background:var(--g);color:var(--on);font-size:26px;display:none;align-items:center;justify-content:center;z-index:7;box-shadow:0 4px 14px rgba(0,0,0,.4);padding:0}#fab.on{animation:pl 1s infinite;background:var(--red);color:#fff}@keyframes pl{50%{transform:scale(1.12)}}#ij{position:fixed;left:12px;right:84px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:7;display:none;max-width:540px}#ij .card{margin:0;box-shadow:0 4px 14px rgba(0,0,0,.35)}
-</style></head><body><div id="app"></div><div id="ov"><div id="sh"></div></div><div id="toast"></div><button id="fab" data-a="mic" aria-label="IJAN">🎙</button><div id="ij"></div>
+@media (min-width:700px) and (max-width:979px){#app{max-width:880px}}
+@media (min-width:980px){
+body{font-size:16px}
+#app{max-width:none;margin:0;padding:0 32px 40px 236px}
+#app.out{padding-left:32px}
+header{padding:16px 0}
+nav{top:0;bottom:0;right:auto;width:210px;flex-direction:column;justify-content:flex-start;border-top:0;border-right:1px solid var(--bd);padding:24px 12px;gap:4px}
+nav button{flex:none;max-width:none;display:flex;align-items:center;gap:12px;font-size:15px;padding:12px 14px;border-radius:10px;text-align:left}
+nav button span{display:inline;font-size:20px;width:24px;text-align:center}
+nav button.on{background:var(--bg);font-weight:700}
+main{max-width:1600px}
+.v-home{column-count:2;column-gap:24px}
+.v-home>*{break-inside:avoid}.v-home>h2{break-after:avoid;margin-top:0}
+.v-stock #list{column-count:2;column-gap:28px}.v-stock .row{break-inside:avoid}
+.v-stock>input,.v-bin input{max-width:520px}
+.v-move,.v-set{max-width:720px}
+.chips{flex-wrap:wrap}
+#ov{align-items:center}#sh{max-width:600px;border-radius:18px;max-height:88vh}
+#toast{bottom:28px}#fab{bottom:28px;right:32px}#ij{bottom:28px;right:104px;left:auto;width:460px}
+}
+@media (min-width:1500px){.v-home{column-count:3}}
+</style>
+</head><body><div id="app"></div><div id="ov"><div id="sh"></div></div><div id="toast"></div><button id="fab" data-a="mic" aria-label="IJAN">🎙</button><div id="ij"></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -76,8 +98,8 @@ function ask(msg,fn){window._ask=fn;sheet('<h2>'+esc(msg)+'</h2><div class="grid
 /* ---------- views ---------- */
 function head(){return '<header><img src="'+LOGO+'" alt="Logo"><div><b>Stor Inventori</b><small>Hotel Seri Malaysia Kulim</small></div><button class="s" data-a="logout">'+esc(me.name)+' ⎋</button></header>'+(memOnly?'<div class="card" style="border-color:var(--red)">Penyimpanan pelayar tidak tersedia. Data hilang bila tutup. Gunakan Backup di Tetapan.</div>':'')}
 function nav(){const t=[['home','⌂','Utama'],['stock','☰','Stok'],['move','⇅','Transaksi'],['bin','▤','Bin Card'],['set','⚙','Tetapan']];return '<nav>'+t.map(a=>'<button data-a="tab" data-v="'+a[0]+'" class="'+(V.tab==a[0]?'on':'')+'"><span>'+a[1]+'</span>'+a[2]+'</button>').join('')+'</nav>'}
-function render(){$("#fab").style.display=me?"flex":"none";if(me)setTimeout(ijWake,800);if(!me){const f=AS==='load'?'<p class="mu">Memuatkan...</p>':AS==='noprof'?'<p>Akaun anda belum didaftarkan oleh admin.</p><button class="b s" data-a="logout">Log keluar</button>':'<label>Emel</label><input id="lu" type="email" autocomplete="username"><label>Kata laluan</label><input id="lp" type="password" autocomplete="current-password"><button class="b" data-a="login">Log Masuk</button><p class="mu">Kali pertama guna? <a href="#" data-a="setupForm" style="color:var(--g)">Daftar admin pertama</a></p>';$('#app').innerHTML='<div class="login"><img src="'+LOGO+'" alt="Logo"><h2>Stor Inventori</h2>'+f+'</div>';return}
-const v={home,stock,move,bin,set}[V.tab]();$('#app').innerHTML=head()+v+nav()}
+function render(){$("#fab").style.display=me?"flex":"none";if(me)setTimeout(ijWake,800);if(!me){const f=AS==='load'?'<p class="mu">Memuatkan...</p>':AS==='noprof'?'<p>Akaun anda belum didaftarkan oleh admin.</p><button class="b s" data-a="logout">Log keluar</button>':'<label>Emel</label><input id="lu" type="email" autocomplete="username"><label>Kata laluan</label><input id="lp" type="password" autocomplete="current-password"><button class="b" data-a="login">Log Masuk</button><p class="mu">Kali pertama guna? <a href="#" data-a="setupForm" style="color:var(--g)">Daftar admin pertama</a></p>';$('#app').className='out';$('#app').innerHTML='<div class="login"><img src="'+LOGO+'" alt="Logo"><h2>Stor Inventori</h2>'+f+'</div>';return}
+const v={home,stock,move,bin,set}[V.tab]();$('#app').className='';$('#app').innerHTML=head()+'<main class="v-'+V.tab+'">'+v+'</main>'+nav()}
 function seedCard(){return me.role==="admin"&&!S.items.length&&!S.stores.length?'<div class="card"><b>Pangkalan data masih kosong</b><p class="mu">Import data awal daripada Excel Nov 2026, atau Restore backup app lama di Tetapan.</p><button class="b" data-a="seed">Import data Excel (329 item)</button></div>':""}
 function home(){const tot=S.items.reduce((a,i)=>a+val(i),0),td=today(),tt=S.tx.filter(x=>x.date===td);const ti=tt.reduce((a,x)=>a+x.inq*x.price,0),to=tt.reduce((a,x)=>a+x.outq*x.price,0);
 const att=S.items.filter(i=>st(i)!=='ok'||(usage(i.code)>0&&i.qty/usage(i.code)<7)).slice(0,6);const bs=S.stores.map(s=>({s,v:S.items.filter(i=>i.store===s.id).reduce((a,i)=>a+val(i),0),n:S.items.filter(i=>i.store===s.id).length}));const mx=Math.max(1,...bs.map(x=>x.v));
@@ -126,8 +148,8 @@ function binPdf(c){const i=find(c),L=ledger(c),{jsPDF}=window.jspdf,doc=new jsPD
 doc.autoTable({startY:64,head:[['Tarikh','Rujukan','Masuk','Keluar','Baki','Harga (RM)','Catatan','Pengguna']],body:L.map(x=>[fd(x.date),x.ref||x.type,x.inq?Q(x.inq):'',x.outq?Q(x.outq):'',Q(x.run),x.price.toFixed(2),x.note,x.user]),styles:{fontSize:8,cellPadding:1.8},headStyles:{fillColor:[184,150,11]},columnStyles:{2:{halign:'right'},3:{halign:'right'},4:{halign:'right',fontStyle:'bold'},5:{halign:'right'}},margin:{left:14,right:14}});saveFile('BinCard_'+i.code+'_'+stamp()+'.pdf',doc.output('blob'))}
 function binXls(c){const i=find(c),a=[['HOTEL SERI MALAYSIA KULIM - BIN CARD'],['Kod',i.code,'Perihal',i.name],['UOM',i.uom,'Lokasi',store(i.store)],[],['Tarikh','Rujukan','Masuk','Keluar','Baki','Harga','Catatan','Pengguna']];ledger(c).forEach(x=>a.push([fd(x.date),x.ref||x.type,x.inq||'',x.outq||'',x.run,x.price,x.note,x.user]));const wb=XLSX.utils.book_new(),ws=XLSX.utils.aoa_to_sheet(a);ws['!cols']=[{wch:11},{wch:20},{wch:9},{wch:9},{wch:9},{wch:9},{wch:28},{wch:12}];XLSX.utils.book_append_sheet(wb,ws,'Bin Card');saveFile('BinCard_'+i.code+'_'+stamp()+'.xlsx',XLSX.write(wb,{bookType:'xlsx',type:'array'}))}
 /* ---------- IJAN (suara) ---------- */
-let VP={voice:'',pitch:.7,rate:.95,wake:false};try{Object.assign(VP,JSON.parse(localStorage.getItem('ijan_vp')||'{}'))}catch(e){}
-const SR=window.SpeechRecognition||window.webkitSpeechRecognition,WAKE=/\b(i ?jan|ejan|hijan|ijaan|aijan|ijen)\b/g;
+let VP={voice:'',pitch:.7,rate:.95,wake:false,lang:'ms-MY'};try{Object.assign(VP,JSON.parse(localStorage.getItem('ijan_vp')||'{}'))}catch(e){}
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition,WAKE=/\b(i ?jan|ejan|hijan|ijaan|aijan|ijen|ian|ijin|ijam|ezan|izan|idan|ehjan|ajan|ayan|eijan|ijon|i jaan|ee jan|e jan|hi jan)\b/g;
 let rec=null,listening=false,busy=false,ijPend=null,lastTx=null,ijT;
 const NW={kosong:0,satu:1,dua:2,tiga:3,empat:4,lima:5,enam:6,tujuh:7,lapan:8,sembilan:9,sepuluh:10,sebelas:11};
 const UM={PACKET:'paket',PIECE:'biji',KILOGRAM:'kilogram',UNIT:'unit',BOTTLE:'botol',PAD:'pad',BOX:'kotak',TIN:'tin',CARTON:'karton',ROLL:'gulung',DRUM:'dram',TONG:'tong',BAG:'beg',BUNDLE:'ikat',METERS:'meter',TUB:'tub',REAM:'rim',CUP:'cawan',SET:'set',IKAT:'ikat',PAPAN:'papan',PAIL:'baldi',SLICE:'keping'};
@@ -154,13 +176,16 @@ function ijShow(u,r){const p=$('#ij');p.style.display='block';p.innerHTML='<div 
 function ijUi(){const f=$('#fab');if(f)f.classList.toggle('on',listening)}
 function say(t,cb,u){busy=true;stopRec();ijShow(u||$('#ij').dataset.u||'',t);if(!window.speechSynthesis){busy=false;cb&&cb();return}speechSynthesis.cancel();const x=new SpeechSynthesisUtterance(t),v=pickVoice();x.lang='ms-MY';if(v){x.voice=v;x.lang=v.lang}x.pitch=VP.pitch;x.rate=VP.rate;let d=false;const end=()=>{if(d)return;d=true;busy=false;cb?cb():ijWake()};x.onend=end;x.onerror=end;speechSynthesis.speak(x)}
 function stopRec(){if(rec){rec.onend=null;rec.onresult=null;try{rec.abort()}catch(e){}rec=null}listening=false;ijUi()}
-function ijListen(mode){if(!SR){toast('Pengecaman suara tak disokong. Guna Chrome.');return}stopRec();speechSynthesis&&speechSynthesis.cancel();const r=new SR();rec=r;r.lang='ms-MY';r.interimResults=mode==='tap';r.continuous=mode==='wake';
-r.onresult=e=>{let f='',i2='';for(let i=e.resultIndex;i<e.results.length;i++){const x=e.results[i];x.isFinal?f+=x[0].transcript+' ':i2+=x[0].transcript}
-if(mode==='wake'){if(f&&(WAKE.test(f.toLowerCase())||ijPend)){WAKE.lastIndex=0;stopRec();handle(f)}WAKE.lastIndex=0;return}
-ijShow(f||i2,'');if(f){$('#ij').dataset.u=f;stopRec();handle(f)}};
-r.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){VP.wake=false;toast('Akses mikrofon ditolak. Benarkan di tetapan pelayar.')}else if(e.error==='network')toast('Perlu internet untuk pengecaman suara')};
-r.onend=()=>{listening=false;ijUi();if(rec===r){rec=null;if(!busy)setTimeout(ijWake,500)}};
-try{r.start();listening=true;ijUi();if(mode==='tap')ijShow('Mendengar...','')}catch(e){rec=null}}
+const WK=new RegExp(WAKE.source);
+function pickAlt(res){let best='',bs=-9;for(let k=0;k<res.length;k++){const a=res[k].transcript,t=a.toLowerCase().replace(/[.,!?]/g,' ').replace(WAKE,' ').replace(/\s+/g,' ').trim(),tk=t.split(' ');let s=0;
+if(IN_.test(t)||OUT_.test(t)||Q_.test(t))s+=1;const m=matchItems(tk.filter(w=>w&&!IW.has(w)&&!FILL.has(w)&&!UNITS.test(w)&&!/^\d+$/.test(w)&&NW[w]===undefined).join(' '));if(m[0])s+=m[0].s;if(qnum(tk))s+=.3;s-=k*.01;if(s>bs){bs=s;best=a}}return best}
+function ijListen(mode){if(!SR){toast('Pengecaman suara tak disokong. Guna Chrome.');return}stopRec();window.speechSynthesis&&speechSynthesis.cancel();const r=new SR();rec=r;r.lang=VP.lang||'ms-MY';r.maxAlternatives=5;r.interimResults=true;r.continuous=mode==='wake';let got=false,wt=null;
+r.onresult=e=>{got=true;for(let i=e.resultIndex;i<e.results.length;i++){const x=e.results[i],tx=x[0].transcript;
+if(x.isFinal){clearTimeout(wt);const txt=pickAlt(x);if(mode==='wake'){if(ijPend||Array.from(x).some(a=>WK.test(a.transcript.toLowerCase()))){stopRec();$('#ij').dataset.u=txt;handle(txt)}return}ijShow(txt,'');$('#ij').dataset.u=txt;stopRec();handle(txt);return}
+if(mode==='wake'){clearTimeout(wt);if(WK.test(tx.toLowerCase()))wt=setTimeout(()=>{if(rec===r){stopRec();$('#ij').dataset.u=tx;handle(tx)}},2500)}else ijShow(tx,'')}};
+r.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){VP.wake=false;toast('Akses mikrofon ditolak. Benarkan di tetapan pelayar.')}else if(e.error==='network')toast('Perlu internet untuk pengecaman suara');else if(e.error==='audio-capture')toast('Mikrofon tidak dijumpai');else if(e.error==='no-speech'&&mode==='tap')ijShow('Tak dengar. Tekan 🎙 dan cuba lagi.','')};
+r.onend=()=>{listening=false;ijUi();if(rec===r){rec=null;if(mode==='tap'&&!got)ijShow('Tak dengar. Tekan 🎙 dan cuba lagi.','');if(!busy)setTimeout(ijWake,500)}};
+try{r.start();listening=true;ijUi();if(mode==='tap')ijShow('Mendengar... sebut sekarang','')}catch(e){rec=null}}
 function ijWake(){if(VP.wake&&me&&!listening&&!busy&&SR)ijListen('wake')}
 function doTx(type,it,q){if(type==='OUT'&&q>it.qty+1e-9){say('Stok tidak cukup. Baki '+nm(it)+' hanya '+sp(it.qty)+' '+um(it)+'.');return}
 try{const p=it.price;post(type,it.code,q,type==='IN'?p:0,today(),'IJAN (suara)','Arahan suara');lastTx={type,code:it.code,q,p};
@@ -183,12 +208,12 @@ if(!n){ijPend={k:'qty',f:x=>doTx(type,it,x)};return say('Berapa kuantiti '+nm(it
 const near=m.filter(x=>x.s>=m[0].s-.08);
 if(near.length>1&&m[0].s<1.5){const c=near.slice(0,3).map(x=>x.it);ijPend={k:'pick',c,f:run};return say('Maksudnya yang mana? '+c.map((x,i)=>['Satu','Dua','Tiga'][i]+', '+nm(x)).join('. ')+'.',()=>ijListen('tap'))}
 run(m[0].it)}
-function ijSheet(){const vs=window.speechSynthesis?speechSynthesis.getVoices().filter(v=>/^(ms|id|en)/i.test(v.lang)):[];sheet('<h2>Suara IJAN</h2><label>Suara (pilih yang lelaki jika ada)</label><select id="ij_v"><option value="">Auto (Bahasa Melayu)</option>'+vs.map(v=>'<option value="'+esc(v.name)+'" '+(v.name===VP.voice?'selected':'')+'>'+esc(v.name+' ('+v.lang+')')+'</option>').join('')+'</select><label>Nada (rendah = lebih garau)</label><input id="ij_p" type="range" min="0.3" max="1.5" step="0.05" value="'+VP.pitch+'"><label>Kelajuan</label><input id="ij_r" type="range" min="0.6" max="1.4" step="0.05" value="'+VP.rate+'"><label style="display:block;margin-bottom:10px"><input id="ij_w" type="checkbox" '+(VP.wake?'checked':'')+' style="width:auto;margin-right:8px">Sentiasa mendengar (sebut "Ijan" dahulu, buka app sahaja)</label><div class="grid"><button class="s" data-a="ijtest">Uji suara</button><button data-a="ijsave">Simpan</button></div>')}
-function ijRead(){VP.voice=$('#ij_v').value;VP.pitch=+$('#ij_p').value;VP.rate=+$('#ij_r').value;VP.wake=$('#ij_w').checked}
-const IJA={mic(){if(busy&&window.speechSynthesis){speechSynthesis.cancel();busy=false}if(listening){stopRec();return}ijListen('tap')},ijclose(){$('#ij').style.display='none'},ijset(){ijSheet()},
+function ijSheet(){const vs=window.speechSynthesis?speechSynthesis.getVoices().filter(v=>/^(ms|id|en)/i.test(v.lang)):[];sheet('<h2>Suara IJAN</h2><label>Suara (pilih yang lelaki jika ada)</label><select id="ij_v"><option value="">Auto (Bahasa Melayu)</option>'+vs.map(v=>'<option value="'+esc(v.name)+'" '+(v.name===VP.voice?'selected':'')+'>'+esc(v.name+' ('+v.lang+')')+'</option>').join('')+'</select><label>Bahasa pengecaman (cuba Indonesia jika kurang tepat)</label><select id="ij_l">'+[['ms-MY','Bahasa Melayu'],['id-ID','Bahasa Indonesia'],['en-US','English']].map(a=>'<option value="'+a[0]+'" '+(VP.lang===a[0]?'selected':'')+'>'+a[1]+'</option>').join('')+'</select><label>Nada (rendah = lebih garau)</label><input id="ij_p" type="range" min="0.3" max="1.5" step="0.05" value="'+VP.pitch+'"><label>Kelajuan</label><input id="ij_r" type="range" min="0.6" max="1.4" step="0.05" value="'+VP.rate+'"><label style="display:block;margin-bottom:10px"><input id="ij_w" type="checkbox" '+(VP.wake?'checked':'')+' style="width:auto;margin-right:8px">Sentiasa mendengar (sebut "Ijan" dahulu, buka app sahaja)</label><div class="grid"><button class="s" data-a="ijtest">Uji suara</button><button data-a="ijsave">Simpan</button></div>')}
+function ijRead(){VP.voice=$('#ij_v').value;VP.lang=$('#ij_l').value;VP.pitch=+$('#ij_p').value;VP.rate=+$('#ij_r').value;VP.wake=$('#ij_w').checked}
+const IJA={ijtype(){const v=$('#ij_t').value.trim();if(!v)return;closeSheet();$('#ij').dataset.u=v;handle(v)},mic(){if(busy&&window.speechSynthesis){speechSynthesis.cancel();busy=false}if(listening){stopRec();return}ijListen('tap')},ijclose(){$('#ij').style.display='none'},ijset(){ijSheet()},
 ijtest(){ijRead();say('Salam. Saya IJAN, pembantu stor anda. Sedia membantu.',()=>{})},
 ijsave(){ijRead();try{localStorage.setItem('ijan_vp',JSON.stringify(VP))}catch(e){}closeSheet();stopRec();toast('Tetapan IJAN disimpan');ijWake()},
-ijhelp(){sheet('<h2>Contoh arahan IJAN</h2><div class="card"><p>Tekan butang 🎙 lalu sebut:</p><p><b>"Ijan, tambah Ajinomoto 5 paket"</b><br><span class="mu">stok masuk</span></p><p><b>"Ijan, keluarkan gula 2 kilo"</b><br><span class="mu">stok keluar</span></p><p><b>"Ijan, berapa baki Ajinomoto?"</b><br><span class="mu">semak baki</span></p><p><b>"Ijan, apa yang hampir habis?"</b><br><span class="mu">amaran stok</span></p><p><b>"Ijan, batalkan"</b><br><span class="mu">batalkan arahan terakhir</span></p></div><button class="s b" data-a="x">Tutup</button>')}};
+ijhelp(){sheet('<h2>Contoh arahan IJAN</h2><div class="card"><p>Tekan butang 🎙 lalu sebut:</p><p><b>"Ijan, tambah Ajinomoto 5 paket"</b><br><span class="mu">stok masuk</span></p><p><b>"Ijan, keluarkan gula 2 kilo"</b><br><span class="mu">stok keluar</span></p><p><b>"Ijan, berapa baki Ajinomoto?"</b><br><span class="mu">semak baki</span></p><p><b>"Ijan, apa yang hampir habis?"</b><br><span class="mu">amaran stok</span></p><p><b>"Ijan, batalkan"</b><br><span class="mu">batalkan arahan terakhir</span></p></div><label>Atau taip arahan</label><input id="ij_t" placeholder="contoh: tambah gula 5 paket"><button class="b" data-a="ijtype">Hantar</button><button class="s b" style="margin-top:10px" data-a="x">Tutup</button>')}};
 if(window.speechSynthesis)speechSynthesis.onvoiceschanged=()=>{};
 
 /* ---------- events ---------- */
